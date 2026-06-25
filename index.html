@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>영어 단어 학습</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f4f8;color:#1a202c;max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.header h1{font-size:18px;font-weight:700}
+.stats{display:flex;gap:12px;font-size:12px;opacity:.9}
+.nav{display:flex;background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:64px;z-index:99}
+.nav-btn{flex:1;padding:10px 4px;font-size:12px;font-weight:600;border:none;background:none;color:#718096;cursor:pointer;border-bottom:2px solid transparent}
+.nav-btn.active{color:#667eea;border-bottom-color:#667eea}
+.content{flex:1;padding:16px;padding-bottom:24px}
+.day-header{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.day-nav{display:flex;align-items:center;justify-content:space-between}
+.day-nav button{background:#f0f4f8;border:none;border-radius:8px;padding:6px 14px;font-size:18px;cursor:pointer}
+.day-info{text-align:center}
+.day-title{font-size:16px;font-weight:700;color:#2d3748}
+.day-sub{font-size:11px;color:#718096;margin-top:2px}
+.progress-bar{height:4px;background:#e2e8f0;border-radius:2px;margin-top:10px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:2px;transition:.3s}
+.word-card{background:#fff;border-radius:14px;padding:18px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);border-left:4px solid #667eea}
+.word-card.learned{border-left-color:#48bb78;opacity:.75}
+.word-top{display:flex;justify-content:space-between;align-items:flex-start}
+.word-en{font-size:22px;font-weight:700;color:#2d3748}
+.pos-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.pos-동사{background:#fef3c7;color:#92400e}
+.pos-명사{background:#dbeafe;color:#1e40af}
+.pos-형용사{background:#fce7f3;color:#9d174d}
+.pos-부사{background:#d1fae5;color:#065f46}
+.pos-대명사{background:#ede9fe;color:#5b21b6}
+.pos-전치사{background:#fee2e2;color:#991b1b}
+.word-ko{font-size:15px;color:#4a5568;margin:6px 0 4px}
+.word-ex{font-size:13px;color:#667eea;font-style:italic;line-height:1.4}
+.word-ex-ko{font-size:12px;color:#718096;margin-top:3px;line-height:1.4}
+.learn-btn{margin-top:12px;width:100%;padding:8px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:#f0f4f8;color:#4a5568}
+.learn-btn.done{background:#c6f6d5;color:#276749}
+.fc-counter{text-align:center;font-size:13px;color:#718096;margin-bottom:10px}
+.fc-container{perspective:1000px;height:220px;margin-bottom:16px;cursor:pointer}
+.fc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-front,.fc-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.fc-back{transform:rotateY(180deg);background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.fc-word{font-size:32px;font-weight:800;color:#2d3748;margin-bottom:6px}
+.fc-pos{font-size:12px;color:#a0aec0}
+.fc-hint{font-size:12px;color:#a0aec0;margin-top:16px}
+.fc-ko{font-size:22px;font-weight:700;margin-bottom:8px}
+.fc-ex{font-size:12px;opacity:.9;line-height:1.5;white-space:pre-line}
+.fc-controls{display:flex;gap:10px;margin-bottom:14px}
+.fc-btn{flex:1;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+.fc-btn.prev{background:#e2e8f0;color:#4a5568}
+.fc-btn.next{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.fc-select{font-size:13px;padding:5px 10px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;width:100%;margin-bottom:8px}
+.quiz-score{text-align:center;font-size:16px;font-weight:700;color:#667eea;margin-bottom:12px}
+.quiz-card{background:#fff;border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.quiz-q{font-size:26px;font-weight:800;color:#2d3748;text-align:center;margin-bottom:6px}
+.quiz-sub{text-align:center;font-size:12px;color:#718096;margin-bottom:18px}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz-opt{padding:14px 10px;border:2px solid #e2e8f0;border-radius:10px;font-size:13px;font-weight:600;color:#4a5568;background:#fff;cursor:pointer;text-align:center}
+.quiz-opt.correct{background:#c6f6d5;border-color:#48bb78;color:#276749}
+.quiz-opt.wrong{background:#fed7d7;border-color:#fc8181;color:#9b2c2c}
+.quiz-done{text-align:center;padding:32px 16px}
+.quiz-done .big{font-size:52px;margin-bottom:8px}
+.quiz-done .score-text{font-size:20px;font-weight:700;color:#2d3748;margin:8px 0}
+.restart-btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:10px;padding:12px 28px;font-size:15px;font-weight:600;cursor:pointer;margin-top:14px}
+.vocab-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filter-btn{padding:5px 12px;border:2px solid #e2e8f0;border-radius:20px;font-size:12px;font-weight:600;background:#fff;color:#718096;cursor:pointer}
+.filter-btn.active{border-color:#667eea;color:#667eea;background:#eef2ff}
+.search-box{width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;margin-bottom:12px;outline:none;background:#fff}
+.search-box:focus{border-color:#667eea}
+.vocab-item{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px}
+.vocab-item.learned-item{opacity:.55}
+.vocab-num{font-size:11px;color:#a0aec0;min-width:26px}
+.vocab-main{flex:1}
+.vocab-en{font-size:15px;font-weight:700;color:#2d3748}
+.vocab-ko{font-size:12px;color:#718096;margin-top:2px}
+.vocab-check{color:#48bb78;font-size:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2d3748;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+/* YouTube */
+.yt-panel{display:none;position:fixed;inset:0;background:#f0f4f8;z-index:300;overflow-y:auto;flex-direction:column}
+.yt-panel.show{display:flex}
+.yt-ph{background:linear-gradient(135deg,#c00,#f00);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:1}
+.yt-back{background:rgba(255,255,255,.25);border:none;color:#fff;padding:5px 12px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600}
+.yt-ph-title{font-size:16px;font-weight:700}
+.yt-body{padding:16px;padding-bottom:36px}
+.yt-sec{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.yt-sec-title{font-size:13px;font-weight:700;color:#4a5568;margin-bottom:10px}
+.yt-input{width:100%;padding:10px 12px;border:2px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;margin-bottom:8px}
+.yt-input:focus{border-color:#f00}
+.yt-fetch-btn{width:100%;padding:10px;background:#f00;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.yt-divider{text-align:center;font-size:11px;color:#a0aec0;margin:10px 0;position:relative}
+.yt-divider::before,.yt-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:#e2e8f0}
+.yt-divider::before{left:0}.yt-divider::after{right:0}
+.yt-textarea{width:100%;height:110px;padding:10px;border:2px solid #e2e8f0;border-radius:8px;font-size:12px;resize:none;outline:none;line-height:1.5}
+.yt-textarea:focus{border-color:#667eea}
+.yt-hint{font-size:11px;color:#718096;line-height:1.6;background:#f7fafc;padding:10px;border-radius:8px;margin-top:8px}
+.yt-hint b{color:#2d3748}
+.yt-analyze-btn{width:100%;padding:12px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+.yt-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.yt-stat-card{background:#f7fafc;border-radius:10px;padding:12px 8px;text-align:center}
+.yt-stat-num{font-size:22px;font-weight:800}
+.yt-stat-lbl{font-size:11px;color:#718096;margin-top:2px}
+.yt-words-title{font-size:12px;font-weight:700;color:#4a5568;margin:10px 0 6px}
+.yt-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.yt-pill{padding:4px 10px;border-radius:14px;font-size:12px;font-weight:600}
+.yt-pill.unlearned{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.yt-pill.learned{background:#c6f6d5;color:#276749;border:1px solid #86efac}
+.yt-pill.new-word{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+.yt-add-btn{width:100%;padding:12px;background:#48bb78;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:12px}
+.yt-new-hint{font-size:11px;color:#718096;text-align:center;margin-top:6px;line-height:1.5}
+/* YT Priority in study tab */
+.yt-priority{background:#fff5f5;border:2px solid #feb2b2;border-radius:12px;padding:14px;margin-bottom:14px}
+.yt-priority-hdr{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.yt-priority-title{font-size:14px;font-weight:700;color:#c53030}
+.yt-priority-badge{background:#fc8181;color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700}
+.yt-priority-clear{margin-left:auto;background:none;border:none;color:#fc8181;font-size:12px;cursor:pointer;padding:2px 6px}
+.yt-hdr-btn{background:rgba(255,255,255,.25);border:none;color:#fff;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer}
+.export-btn{width:100%;margin-top:8px;padding:12px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:80vh;display:flex;flex-direction:column}
+.modal-title{font-size:16px;font-weight:700;color:#2d3748;margin-bottom:4px}
+.modal-sub{font-size:12px;color:#718096;margin-bottom:12px}
+.modal-text{flex:1;font-size:12px;background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-family:monospace;line-height:1.6;overflow-y:auto;white-space:pre-wrap;min-height:200px;max-height:40vh}
+.modal-btns{display:flex;gap:8px;margin-top:12px}
+.modal-copy{flex:1;padding:11px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+.modal-close{padding:11px 18px;background:#f0f4f8;color:#4a5568;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <h1>📚 영어 단어 학습</h1>
+    <div class="stats">
+      <span>🔥 <span id="streak">0</span>일</span>
+      <span>✅ <span id="learnedCount">0</span>/<span id="totalCount">0</span></span>
+      <button class="yt-hdr-btn" onclick="openYtPanel()">📺 YouTube</button>
+    </div>
+  </div>
+</div>
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('study')">오늘학습</button>
+  <button class="nav-btn" onclick="showTab('flash')">플래시카드</button>
+  <button class="nav-btn" onclick="showTab('quiz')">퀴즈</button>
+  <button class="nav-btn" onclick="showTab('vocab')">단어장</button>
+</div>
+<div class="content">
+  <div id="tab-study">
+    <div id="ytPrioritySection"></div>
+    <div class="day-header">
+      <div class="day-nav">
+        <button onclick="changeDay(-1)">◀</button>
+        <div class="day-info">
+          <div class="day-title" id="dayTitle">Day 1</div>
+          <div class="day-sub" id="dayTheme"></div>
+        </div>
+        <button onclick="changeDay(1)">▶</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="dayProgress" style="width:0%"></div></div>
+    </div>
+    <div id="wordList"></div>
+  </div>
+
+  <div id="tab-flash" style="display:none">
+    <div class="fc-counter" id="fcCounter">0 / 0</div>
+    <div class="fc-container" onclick="flipCard()">
+      <div class="fc-inner" id="fcInner">
+        <div class="fc-front">
+          <div class="fc-word" id="fcWord">-</div>
+          <div class="fc-pos" id="fcPos"></div>
+          <div class="fc-hint">탭하여 뒤집기 👆</div>
+        </div>
+        <div class="fc-back">
+          <div class="fc-ko" id="fcKo">-</div>
+          <div class="fc-ex" id="fcEx"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-controls">
+      <button class="fc-btn prev" onclick="fcMove(-1)">◀ 이전</button>
+      <button class="fc-btn next" onclick="fcMove(1)">다음 ▶</button>
+    </div>
+    <select class="fc-select" id="fcFilter" onchange="initFlash()">
+      <option value="day">오늘 Day 범위</option>
+      <option value="all">전체 단어</option>
+      <option value="동사">동사만</option>
+      <option value="명사">명사만</option>
+      <option value="형용사">형용사만</option>
+      <option value="부사">부사만</option>
+      <option value="대명사">대명사만</option>
+      <option value="전치사">전치사만</option>
+    </select>
+  </div>
+
+  <div id="tab-quiz" style="display:none">
+    <div class="quiz-score">점수: <span id="quizScore">0</span> / <span id="quizTotal">0</span></div>
+    <div id="quizArea"></div>
+  </div>
+
+  <div id="tab-vocab" style="display:none">
+    <input class="search-box" type="text" placeholder="🔍 단어 검색..." oninput="renderVocab()" id="vocabSearch">
+    <div class="vocab-filter">
+      <button class="filter-btn active" onclick="setFilter('전체')">전체</button>
+      <button class="filter-btn" onclick="setFilter('동사')">동사</button>
+      <button class="filter-btn" onclick="setFilter('명사')">명사</button>
+      <button class="filter-btn" onclick="setFilter('형용사')">형용사</button>
+      <button class="filter-btn" onclick="setFilter('부사')">부사</button>
+      <button class="filter-btn" onclick="setFilter('대명사')">대명사</button>
+      <button class="filter-btn" onclick="setFilter('전치사')">전치사</button>
+    </div>
+    <div id="vocabList"></div>
+    <button class="export-btn" onclick="openExport()">📤 학습 데이터 내보내기</button>
+  </div>
+</div>
+
+<!-- YouTube Panel -->
+<div class="yt-panel" id="ytPanel">
+  <div class="yt-ph">
+    <button class="yt-back" onclick="closeYtPanel()">← 뒤로</button>
+    <div class="yt-ph-title">📺 YouTube 영상으로 학습</div>
+  </div>
+  <div class="yt-body">
+    <!-- Step 1 -->
+    <div class="yt-sec">
+      <div class="yt-sec-title">① YouTube URL 입력</div>
+      <input class="yt-input" id="ytUrl" type="text" placeholder="https://www.youtube.com/watch?v=...">
+      <button class="yt-fetch-btn" id="ytFetchBtn" onclick="fetchYtTranscript()">🔄 자동 스크립트 가져오기</button>
+      <div class="yt-divider">또는 직접 붙여넣기</div>
+      <textarea class="yt-textarea" id="ytTranscript" placeholder="YouTube 영상 스크립트를 여기에 붙여넣으세요..."></textarea>
+      <div class="yt-hint">
+        <b>📋 스크립트 복사 방법:</b><br>
+        1. YouTube 영상 재생<br>
+        2. 영상 아래 <b>「...」(더보기)</b> 클릭<br>
+        3. <b>「스크립트 열기」</b> 선택<br>
+        4. 타임스탬프 끄기 → 전체 텍스트 복사
+      </div>
+      <button class="yt-analyze-btn" onclick="analyzeYt()">🔍 단어 분석하기</button>
+    </div>
+    <!-- Results -->
+    <div class="yt-sec" id="ytResults" style="display:none"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="exportModal" onclick="if(event.target===this)closeExport()">
+  <div class="modal">
+    <div class="modal-title">📤 학습 데이터 내보내기</div>
+    <div class="modal-sub">아래 텍스트를 복사해서 Claude에게 붙여넣으세요</div>
+    <div class="modal-text" id="exportText"></div>
+    <div class="modal-btns">
+      <button class="modal-copy" onclick="copyExport()">📋 클립보드 복사</button>
+      <button class="modal-close" onclick="closeExport()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WORDS=[
+{d:1,en:"be",ko:"~이다, 있다",pos:"동사",ex:"I want to be a doctor.",exKo:"나는 의사가 되고 싶다."},
+{d:1,en:"have",ko:"가지다, 있다",pos:"동사",ex:"Do you have a minute?",exKo:"잠깐 시간 있어요?"},
+{d:1,en:"do",ko:"하다",pos:"동사",ex:"What do you do for work?",exKo:"무슨 일 하세요?"},
+{d:1,en:"get",ko:"얻다, 받다",pos:"동사",ex:"Can I get some water, please?",exKo:"물 좀 주실 수 있나요?"},
+{d:1,en:"make",ko:"만들다",pos:"동사",ex:"Let's make dinner together.",exKo:"같이 저녁을 만들자."},
+{d:1,en:"go",ko:"가다",pos:"동사",ex:"Where do you want to go?",exKo:"어디 가고 싶어요?"},
+{d:1,en:"say",ko:"말하다",pos:"동사",ex:"What did she say?",exKo:"그녀가 뭐라고 했어요?"},
+{d:1,en:"know",ko:"알다",pos:"동사",ex:"I don't know the answer.",exKo:"나는 답을 모른다."},
+{d:1,en:"think",ko:"생각하다",pos:"동사",ex:"I think you're right.",exKo:"당신이 맞는 것 같아요."},
+{d:1,en:"want",ko:"원하다",pos:"동사",ex:"I want to learn English.",exKo:"나는 영어를 배우고 싶다."},
+{d:2,en:"see",ko:"보다",pos:"동사",ex:"Can you see the sign?",exKo:"표지판 보여요?"},
+{d:2,en:"come",ko:"오다",pos:"동사",ex:"Can you come here for a moment?",exKo:"잠깐 여기 올 수 있어요?"},
+{d:2,en:"look",ko:"보다, ~처럼 보이다",pos:"동사",ex:"You look tired today.",exKo:"오늘 피곤해 보여요."},
+{d:2,en:"use",ko:"사용하다",pos:"동사",ex:"May I use your phone?",exKo:"핸드폰 써도 될까요?"},
+{d:2,en:"find",ko:"찾다, 발견하다",pos:"동사",ex:"I can't find my keys.",exKo:"열쇠를 못 찾겠어요."},
+{d:2,en:"give",ko:"주다",pos:"동사",ex:"Can you give me a hand?",exKo:"도와줄 수 있어요?"},
+{d:2,en:"tell",ko:"말하다, 알려주다",pos:"동사",ex:"Tell me more about it.",exKo:"그것에 대해 더 말해줘."},
+{d:2,en:"work",ko:"일하다, 작동하다",pos:"동사",ex:"This machine doesn't work.",exKo:"이 기계가 작동하지 않아요."},
+{d:2,en:"call",ko:"부르다, 전화하다",pos:"동사",ex:"I'll call you later.",exKo:"나중에 전화할게요."},
+{d:2,en:"try",ko:"시도하다",pos:"동사",ex:"Just try your best.",exKo:"최선을 다해봐."},
+{d:3,en:"ask",ko:"묻다, 요청하다",pos:"동사",ex:"Can I ask you something?",exKo:"뭐 좀 물어봐도 될까요?"},
+{d:3,en:"need",ko:"필요하다",pos:"동사",ex:"I need more time.",exKo:"더 많은 시간이 필요해요."},
+{d:3,en:"feel",ko:"느끼다",pos:"동사",ex:"How do you feel today?",exKo:"오늘 기분이 어때요?"},
+{d:3,en:"become",ko:"되다",pos:"동사",ex:"She became a manager.",exKo:"그녀는 매니저가 됐어요."},
+{d:3,en:"leave",ko:"떠나다, 두고 가다",pos:"동사",ex:"What time do you leave?",exKo:"몇 시에 떠나요?"},
+{d:3,en:"put",ko:"놓다, 두다",pos:"동사",ex:"Put it on the table.",exKo:"테이블 위에 놔줘."},
+{d:3,en:"mean",ko:"의미하다",pos:"동사",ex:"What does this word mean?",exKo:"이 단어는 무슨 뜻이에요?"},
+{d:3,en:"keep",ko:"유지하다, 계속하다",pos:"동사",ex:"Keep going, you're doing great!",exKo:"계속해, 잘 하고 있어!"},
+{d:3,en:"let",ko:"허락하다, ~하게 하다",pos:"동사",ex:"Let me help you.",exKo:"제가 도와드릴게요."},
+{d:3,en:"begin",ko:"시작하다",pos:"동사",ex:"Let's begin the meeting.",exKo:"회의를 시작합시다."},
+{d:4,en:"seem",ko:"~인 것 같다",pos:"동사",ex:"It seems like a good idea.",exKo:"좋은 생각인 것 같아."},
+{d:4,en:"show",ko:"보여주다",pos:"동사",ex:"Can you show me the way?",exKo:"길을 알려줄 수 있어요?"},
+{d:4,en:"hear",ko:"듣다",pos:"동사",ex:"Did you hear the news?",exKo:"뉴스 들었어요?"},
+{d:4,en:"play",ko:"놀다, 연주하다",pos:"동사",ex:"Do you play any sports?",exKo:"운동 하는 거 있어요?"},
+{d:4,en:"run",ko:"달리다, 운영하다",pos:"동사",ex:"She runs a small business.",exKo:"그녀는 작은 사업을 운영해요."},
+{d:4,en:"move",ko:"움직이다, 이사하다",pos:"동사",ex:"We're moving to a new city.",exKo:"우리는 새 도시로 이사해요."},
+{d:4,en:"live",ko:"살다",pos:"동사",ex:"Where do you live?",exKo:"어디 사세요?"},
+{d:4,en:"believe",ko:"믿다",pos:"동사",ex:"I believe you can do it.",exKo:"당신이 할 수 있다고 믿어요."},
+{d:4,en:"hold",ko:"잡다, 개최하다",pos:"동사",ex:"Can you hold this for me?",exKo:"이것 좀 잡아줄 수 있어요?"},
+{d:4,en:"bring",ko:"가져오다",pos:"동사",ex:"Bring your ID tomorrow.",exKo:"내일 신분증 가져와요."},
+{d:5,en:"happen",ko:"일어나다, 발생하다",pos:"동사",ex:"What happened last night?",exKo:"어젯밤에 무슨 일이 있었어요?"},
+{d:5,en:"write",ko:"쓰다",pos:"동사",ex:"Write your name here.",exKo:"여기에 이름을 써요."},
+{d:5,en:"sit",ko:"앉다",pos:"동사",ex:"Please sit down.",exKo:"앉으세요."},
+{d:5,en:"stand",ko:"서다",pos:"동사",ex:"Stand up, please.",exKo:"일어서세요."},
+{d:5,en:"lose",ko:"잃다, 지다",pos:"동사",ex:"Don't lose your ticket.",exKo:"티켓을 잃어버리지 마세요."},
+{d:5,en:"pay",ko:"지불하다",pos:"동사",ex:"How would you like to pay?",exKo:"어떻게 결제하실 건가요?"},
+{d:5,en:"meet",ko:"만나다",pos:"동사",ex:"Nice to meet you!",exKo:"만나서 반갑습니다!"},
+{d:5,en:"include",ko:"포함하다",pos:"동사",ex:"Does the price include tax?",exKo:"가격에 세금이 포함되어 있나요?"},
+{d:5,en:"continue",ko:"계속하다",pos:"동사",ex:"Please continue your story.",exKo:"이야기를 계속하세요."},
+{d:5,en:"set",ko:"설정하다, 놓다",pos:"동사",ex:"Set the alarm for 7am.",exKo:"알람을 7시로 설정해."},
+{d:6,en:"learn",ko:"배우다",pos:"동사",ex:"I want to learn how to cook.",exKo:"요리하는 법을 배우고 싶다."},
+{d:6,en:"change",ko:"바꾸다, 변하다",pos:"동사",ex:"Things change so fast.",exKo:"일이 너무 빨리 변한다."},
+{d:6,en:"lead",ko:"이끌다",pos:"동사",ex:"She leads the team well.",exKo:"그녀는 팀을 잘 이끌어요."},
+{d:6,en:"understand",ko:"이해하다",pos:"동사",ex:"I don't understand. Can you repeat?",exKo:"이해가 안 돼요. 다시 말해줄 수 있어요?"},
+{d:6,en:"watch",ko:"보다, 지켜보다",pos:"동사",ex:"Let's watch a movie tonight.",exKo:"오늘 밤 영화 보자."},
+{d:6,en:"follow",ko:"따르다",pos:"동사",ex:"Follow me, please.",exKo:"저를 따라오세요."},
+{d:6,en:"create",ko:"만들다, 창조하다",pos:"동사",ex:"She created a new design.",exKo:"그녀는 새 디자인을 만들었어요."},
+{d:6,en:"open",ko:"열다",pos:"동사",ex:"Can you open the window?",exKo:"창문 열어줄 수 있어요?"},
+{d:6,en:"spend",ko:"(돈/시간을) 쓰다",pos:"동사",ex:"I spend too much money.",exKo:"나는 돈을 너무 많이 써요."},
+{d:6,en:"grow",ko:"자라다, 성장하다",pos:"동사",ex:"This company grew very fast.",exKo:"이 회사는 매우 빠르게 성장했어요."},
+{d:7,en:"allow",ko:"허락하다",pos:"동사",ex:"Smoking is not allowed here.",exKo:"여기서는 흡연이 허용되지 않아요."},
+{d:7,en:"add",ko:"더하다, 추가하다",pos:"동사",ex:"Can you add me on social media?",exKo:"SNS에 저를 추가해줄 수 있어요?"},
+{d:7,en:"send",ko:"보내다",pos:"동사",ex:"I'll send you the file.",exKo:"파일 보내드릴게요."},
+{d:7,en:"expect",ko:"기대하다",pos:"동사",ex:"I didn't expect to see you here.",exKo:"여기서 당신을 볼 줄 몰랐어요."},
+{d:7,en:"build",ko:"짓다, 만들다",pos:"동사",ex:"They're building a new school.",exKo:"새 학교를 짓고 있어요."},
+{d:7,en:"stay",ko:"머물다",pos:"동사",ex:"How long are you staying?",exKo:"얼마나 머물 건가요?"},
+{d:7,en:"fall",ko:"떨어지다",pos:"동사",ex:"Don't fall asleep in class.",exKo:"수업 시간에 잠들지 마세요."},
+{d:7,en:"cut",ko:"자르다",pos:"동사",ex:"Can you cut it in half?",exKo:"반으로 잘라줄 수 있어요?"},
+{d:7,en:"reach",ko:"도달하다",pos:"동사",ex:"We'll reach there by noon.",exKo:"정오까지 거기 도착할 거예요."},
+{d:7,en:"suggest",ko:"제안하다",pos:"동사",ex:"Can you suggest a good restaurant?",exKo:"좋은 식당 추천해줄 수 있어요?"},
+{d:8,en:"raise",ko:"올리다, 기르다",pos:"동사",ex:"She raised her hand to answer.",exKo:"그녀는 대답하려고 손을 들었어요."},
+{d:8,en:"pass",ko:"지나가다, 합격하다",pos:"동사",ex:"Did you pass the exam?",exKo:"시험에 합격했어요?"},
+{d:8,en:"sell",ko:"팔다",pos:"동사",ex:"Do you sell this in other colors?",exKo:"다른 색으로도 파나요?"},
+{d:8,en:"require",ko:"필요로 하다",pos:"동사",ex:"This job requires experience.",exKo:"이 일은 경험이 필요해요."},
+{d:8,en:"decide",ko:"결정하다",pos:"동사",ex:"Have you decided yet?",exKo:"아직 결정 못 했어요?"},
+{d:8,en:"pull",ko:"당기다",pos:"동사",ex:"Pull the door, don't push.",exKo:"밀지 말고 당겨요."},
+{d:8,en:"break",ko:"부수다, 휴식",pos:"동사",ex:"Let's take a short break.",exKo:"잠깐 쉬자."},
+{d:8,en:"explain",ko:"설명하다",pos:"동사",ex:"Can you explain it again?",exKo:"다시 설명해줄 수 있어요?"},
+{d:8,en:"develop",ko:"개발하다, 발달하다",pos:"동사",ex:"They're developing a new app.",exKo:"새 앱을 개발하고 있어요."},
+{d:8,en:"return",ko:"돌아오다, 반납하다",pos:"동사",ex:"When will you return home?",exKo:"언제 집에 돌아올 거예요?"},
+{d:9,en:"wait",ko:"기다리다",pos:"동사",ex:"Please wait a moment.",exKo:"잠깐 기다려 주세요."},
+{d:9,en:"consider",ko:"고려하다",pos:"동사",ex:"I'm considering a new job.",exKo:"새 직장을 고려 중이에요."},
+{d:9,en:"appear",ko:"나타나다",pos:"동사",ex:"He appears to be busy.",exKo:"그는 바빠 보여요."},
+{d:9,en:"buy",ko:"사다",pos:"동사",ex:"I need to buy groceries.",exKo:"장을 봐야 해요."},
+{d:9,en:"start",ko:"시작하다",pos:"동사",ex:"What time does the class start?",exKo:"수업이 몇 시에 시작해요?"},
+{d:9,en:"turn",ko:"돌다, 변하다",pos:"동사",ex:"Turn left at the next corner.",exKo:"다음 모퉁이에서 왼쪽으로 도세요."},
+{d:9,en:"help",ko:"돕다",pos:"동사",ex:"Can I help you?",exKo:"도와드릴까요?"},
+{d:9,en:"stop",ko:"멈추다",pos:"동사",ex:"Please stop talking.",exKo:"말 좀 그만 해요."},
+{d:9,en:"support",ko:"지지하다, 지원하다",pos:"동사",ex:"Thank you for your support.",exKo:"지원해 주셔서 감사해요."},
+{d:9,en:"read",ko:"읽다",pos:"동사",ex:"I read every morning.",exKo:"나는 매일 아침 책을 읽어요."},
+{d:10,en:"walk",ko:"걷다",pos:"동사",ex:"Let's walk to the park.",exKo:"공원까지 걸어가자."},
+{d:10,en:"talk",ko:"이야기하다",pos:"동사",ex:"Can we talk about this later?",exKo:"나중에 이것에 대해 얘기할 수 있을까요?"},
+{d:10,en:"eat",ko:"먹다",pos:"동사",ex:"Have you eaten lunch?",exKo:"점심 먹었어요?"},
+{d:10,en:"drink",ko:"마시다",pos:"동사",ex:"Would you like something to drink?",exKo:"마실 것 드릴까요?"},
+{d:10,en:"sleep",ko:"자다",pos:"동사",ex:"I didn't sleep well last night.",exKo:"어젯밤에 잘 못 잤어요."},
+{d:10,en:"wake",ko:"깨다, 일어나다",pos:"동사",ex:"What time do you wake up?",exKo:"몇 시에 일어나요?"},
+{d:10,en:"cook",ko:"요리하다",pos:"동사",ex:"I love to cook on weekends.",exKo:"나는 주말에 요리하는 걸 좋아해요."},
+{d:10,en:"drive",ko:"운전하다",pos:"동사",ex:"Do you drive to work?",exKo:"차로 출근해요?"},
+{d:10,en:"check",ko:"확인하다",pos:"동사",ex:"Let me check my schedule.",exKo:"일정을 확인해볼게요."},
+{d:10,en:"share",ko:"공유하다, 나누다",pos:"동사",ex:"Let's share the food.",exKo:"음식을 나눠 먹자."},
+{d:11,en:"choose",ko:"선택하다",pos:"동사",ex:"You can choose any color.",exKo:"아무 색이나 선택해도 돼요."},
+{d:11,en:"finish",ko:"끝내다",pos:"동사",ex:"I'll finish it by Friday.",exKo:"금요일까지 끝낼게요."},
+{d:11,en:"close",ko:"닫다",pos:"동사",ex:"Please close the door.",exKo:"문 닫아주세요."},
+{d:11,en:"push",ko:"밀다",pos:"동사",ex:"Push the button to start.",exKo:"버튼을 눌러서 시작해요."},
+{d:11,en:"pick",ko:"고르다, 선택하다",pos:"동사",ex:"Pick one from the menu.",exKo:"메뉴에서 하나 골라요."},
+{d:11,en:"join",ko:"합류하다, 참가하다",pos:"동사",ex:"Can I join your team?",exKo:"팀에 합류할 수 있나요?"},
+{d:11,en:"miss",ko:"그리워하다, 놓치다",pos:"동사",ex:"I miss my family.",exKo:"가족이 그리워요."},
+{d:11,en:"worry",ko:"걱정하다",pos:"동사",ex:"Don't worry about it.",exKo:"그것에 대해 걱정하지 마요."},
+{d:11,en:"smile",ko:"미소 짓다",pos:"동사",ex:"Smile! You look great.",exKo:"웃어요! 잘 어울려요."},
+{d:11,en:"laugh",ko:"웃다",pos:"동사",ex:"Everyone laughed at his joke.",exKo:"모두가 그의 농담에 웃었어요."},
+{d:12,en:"speak",ko:"말하다",pos:"동사",ex:"Do you speak Korean?",exKo:"한국어 할 줄 알아요?"},
+{d:12,en:"carry",ko:"들고 다니다",pos:"동사",ex:"Can you carry this for me?",exKo:"이것 좀 들어줄 수 있어요?"},
+{d:12,en:"remember",ko:"기억하다",pos:"동사",ex:"Do you remember my name?",exKo:"제 이름 기억해요?"},
+{d:12,en:"forget",ko:"잊다",pos:"동사",ex:"Don't forget your password.",exKo:"비밀번호 잊지 마세요."},
+{d:12,en:"save",ko:"저장하다, 절약하다",pos:"동사",ex:"Save the file before closing.",exKo:"닫기 전에 파일을 저장하세요."},
+{d:12,en:"enjoy",ko:"즐기다",pos:"동사",ex:"I enjoy meeting new people.",exKo:"새로운 사람을 만나는 걸 즐겨요."},
+{d:12,en:"hope",ko:"희망하다, 바라다",pos:"동사",ex:"I hope you feel better soon.",exKo:"빨리 낫기를 바라요."},
+{d:12,en:"prepare",ko:"준비하다",pos:"동사",ex:"I need to prepare for the meeting.",exKo:"회의를 준비해야 해요."},
+{d:12,en:"accept",ko:"받아들이다",pos:"동사",ex:"Please accept my apology.",exKo:"사과를 받아주세요."},
+{d:12,en:"practice",ko:"연습하다",pos:"동사",ex:"Practice makes perfect.",exKo:"연습이 완벽함을 만들어요."},
+{d:13,en:"people",ko:"사람들",pos:"명사",ex:"People here are very friendly.",exKo:"여기 사람들은 매우 친절해요."},
+{d:13,en:"time",ko:"시간",pos:"명사",ex:"What time is it?",exKo:"몇 시예요?"},
+{d:13,en:"work",ko:"일, 직장",pos:"명사",ex:"How's work going?",exKo:"일은 어때요?"},
+{d:13,en:"world",ko:"세계",pos:"명사",ex:"Travel the world someday.",exKo:"언젠가 세계를 여행하고 싶다."},
+{d:13,en:"money",ko:"돈",pos:"명사",ex:"I need to save more money.",exKo:"돈을 더 많이 모아야 해요."},
+{d:13,en:"family",ko:"가족",pos:"명사",ex:"My family lives in Seoul.",exKo:"우리 가족은 서울에 살아요."},
+{d:13,en:"life",ko:"삶, 생활",pos:"명사",ex:"Life in this city is busy.",exKo:"이 도시에서의 삶은 바빠요."},
+{d:13,en:"way",ko:"방법, 길",pos:"명사",ex:"Is there a better way?",exKo:"더 좋은 방법이 있나요?"},
+{d:13,en:"day",ko:"날, 하루",pos:"명사",ex:"Have a great day!",exKo:"좋은 하루 보내세요!"},
+{d:13,en:"year",ko:"년, 해",pos:"명사",ex:"Happy New Year!",exKo:"새해 복 많이 받으세요!"},
+{d:14,en:"man",ko:"남자, 사람",pos:"명사",ex:"That man is my boss.",exKo:"저 남자가 제 상사예요."},
+{d:14,en:"woman",ko:"여자",pos:"명사",ex:"She is a kind woman.",exKo:"그녀는 친절한 여자예요."},
+{d:14,en:"child",ko:"아이",pos:"명사",ex:"The child is playing outside.",exKo:"아이가 밖에서 놀고 있어요."},
+{d:14,en:"place",ko:"장소",pos:"명사",ex:"This is a beautiful place.",exKo:"여기는 아름다운 장소예요."},
+{d:14,en:"hand",ko:"손",pos:"명사",ex:"Please wash your hands.",exKo:"손을 씻어요."},
+{d:14,en:"week",ko:"주",pos:"명사",ex:"See you next week!",exKo:"다음 주에 봐요!"},
+{d:14,en:"city",ko:"도시",pos:"명사",ex:"Which city do you live in?",exKo:"어느 도시에 살아요?"},
+{d:14,en:"company",ko:"회사",pos:"명사",ex:"I work for a big company.",exKo:"큰 회사에서 일해요."},
+{d:14,en:"thing",ko:"것, 물건",pos:"명사",ex:"What's that thing?",exKo:"그게 뭐예요?"},
+{d:14,en:"point",ko:"점, 요점",pos:"명사",ex:"That's a good point.",exKo:"좋은 지적이에요."},
+{d:15,en:"country",ko:"나라",pos:"명사",ex:"Which country are you from?",exKo:"어느 나라에서 왔어요?"},
+{d:15,en:"word",ko:"단어, 말",pos:"명사",ex:"What does this word mean?",exKo:"이 단어가 무슨 뜻이에요?"},
+{d:15,en:"question",ko:"질문",pos:"명사",ex:"Any questions?",exKo:"질문 있어요?"},
+{d:15,en:"water",ko:"물",pos:"명사",ex:"Can I have some water?",exKo:"물 한 잔 주실 수 있어요?"},
+{d:15,en:"face",ko:"얼굴",pos:"명사",ex:"I can't forget your face.",exKo:"당신 얼굴을 잊을 수가 없어요."},
+{d:15,en:"fact",ko:"사실",pos:"명사",ex:"That's a fact.",exKo:"그것은 사실이에요."},
+{d:15,en:"home",ko:"집, 가정",pos:"명사",ex:"There's no place like home.",exKo:"집 같은 곳은 없다."},
+{d:15,en:"job",ko:"직업, 일",pos:"명사",ex:"I'm looking for a new job.",exKo:"새 직업을 찾고 있어요."},
+{d:15,en:"problem",ko:"문제",pos:"명사",ex:"No problem at all!",exKo:"전혀 문제없어요!"},
+{d:15,en:"room",ko:"방",pos:"명사",ex:"My room is very small.",exKo:"제 방은 매우 작아요."},
+{d:16,en:"name",ko:"이름",pos:"명사",ex:"What's your name?",exKo:"이름이 뭐예요?"},
+{d:16,en:"business",ko:"사업, 비즈니스",pos:"명사",ex:"He started his own business.",exKo:"그는 자신의 사업을 시작했어요."},
+{d:16,en:"game",ko:"게임",pos:"명사",ex:"Let's play a board game.",exKo:"보드게임 하자."},
+{d:16,en:"car",ko:"자동차",pos:"명사",ex:"I need to fix my car.",exKo:"자동차를 수리해야 해요."},
+{d:16,en:"house",ko:"집",pos:"명사",ex:"They bought a new house.",exKo:"그들은 새 집을 샀어요."},
+{d:16,en:"school",ko:"학교",pos:"명사",ex:"What school do you go to?",exKo:"어느 학교 다녀요?"},
+{d:16,en:"food",ko:"음식",pos:"명사",ex:"Korean food is delicious.",exKo:"한국 음식은 맛있어요."},
+{d:16,en:"head",ko:"머리",pos:"명사",ex:"I have a headache.",exKo:"머리가 아파요."},
+{d:16,en:"body",ko:"몸",pos:"명사",ex:"Exercise is good for your body.",exKo:"운동은 몸에 좋아요."},
+{d:16,en:"idea",ko:"아이디어, 생각",pos:"명사",ex:"That's a great idea!",exKo:"정말 좋은 아이디어예요!"},
+{d:17,en:"information",ko:"정보",pos:"명사",ex:"Where can I get more information?",exKo:"어디서 더 많은 정보를 얻을 수 있나요?"},
+{d:17,en:"story",ko:"이야기",pos:"명사",ex:"Tell me your story.",exKo:"당신의 이야기를 해줘요."},
+{d:17,en:"result",ko:"결과",pos:"명사",ex:"The results came out today.",exKo:"결과가 오늘 나왔어요."},
+{d:17,en:"office",ko:"사무실",pos:"명사",ex:"I'll be at the office all day.",exKo:"하루 종일 사무실에 있을 거예요."},
+{d:17,en:"night",ko:"밤",pos:"명사",ex:"Good night!",exKo:"잘 자요!"},
+{d:17,en:"morning",ko:"아침",pos:"명사",ex:"Good morning!",exKo:"좋은 아침이에요!"},
+{d:17,en:"door",ko:"문",pos:"명사",ex:"Please knock before opening the door.",exKo:"문을 열기 전에 노크하세요."},
+{d:17,en:"street",ko:"거리",pos:"명사",ex:"Cross the street carefully.",exKo:"거리를 조심해서 건너세요."},
+{d:17,en:"number",ko:"숫자, 번호",pos:"명사",ex:"What's your phone number?",exKo:"전화번호가 뭐예요?"},
+{d:17,en:"voice",ko:"목소리",pos:"명사",ex:"She has a beautiful voice.",exKo:"그녀는 아름다운 목소리를 가졌어요."},
+{d:18,en:"friend",ko:"친구",pos:"명사",ex:"He's my best friend.",exKo:"그는 내 가장 친한 친구예요."},
+{d:18,en:"heart",ko:"심장, 마음",pos:"명사",ex:"Follow your heart.",exKo:"마음을 따르세요."},
+{d:18,en:"book",ko:"책",pos:"명사",ex:"I love reading books.",exKo:"나는 책 읽는 걸 좋아해요."},
+{d:18,en:"love",ko:"사랑",pos:"명사",ex:"Love is all you need.",exKo:"사랑만 있으면 돼요."},
+{d:18,en:"music",ko:"음악",pos:"명사",ex:"What kind of music do you like?",exKo:"어떤 음악을 좋아해요?"},
+{d:18,en:"team",ko:"팀",pos:"명사",ex:"We have a strong team.",exKo:"우리는 좋은 팀이에요."},
+{d:18,en:"student",ko:"학생",pos:"명사",ex:"He is a hard-working student.",exKo:"그는 열심히 공부하는 학생이에요."},
+{d:18,en:"history",ko:"역사",pos:"명사",ex:"I love learning about history.",exKo:"역사 배우는 걸 좋아해요."},
+{d:18,en:"reason",ko:"이유",pos:"명사",ex:"What's the reason for this?",exKo:"이유가 뭐예요?"},
+{d:18,en:"minute",ko:"분",pos:"명사",ex:"Wait a minute, please.",exKo:"잠깐만 기다려주세요."},
+{d:19,en:"phone",ko:"핸드폰",pos:"명사",ex:"My phone battery is dead.",exKo:"핸드폰 배터리가 없어요."},
+{d:19,en:"email",ko:"이메일",pos:"명사",ex:"Please send me an email.",exKo:"이메일 보내주세요."},
+{d:19,en:"meeting",ko:"회의",pos:"명사",ex:"I have a meeting at 2.",exKo:"2시에 회의가 있어요."},
+{d:19,en:"price",ko:"가격",pos:"명사",ex:"What's the price?",exKo:"가격이 얼마예요?"},
+{d:19,en:"plan",ko:"계획",pos:"명사",ex:"What's your plan for the weekend?",exKo:"주말 계획이 뭐예요?"},
+{d:19,en:"area",ko:"지역, 구역",pos:"명사",ex:"This is a safe area.",exKo:"여기는 안전한 지역이에요."},
+{d:19,en:"health",ko:"건강",pos:"명사",ex:"Your health is most important.",exKo:"건강이 가장 중요해요."},
+{d:19,en:"power",ko:"힘, 권력",pos:"명사",ex:"Knowledge is power.",exKo:"지식이 힘이다."},
+{d:19,en:"line",ko:"줄, 선",pos:"명사",ex:"Please wait in line.",exKo:"줄을 서서 기다리세요."},
+{d:19,en:"road",ko:"도로, 길",pos:"명사",ex:"This road leads to the city.",exKo:"이 도로는 도시로 이어져요."},
+{d:20,en:"age",ko:"나이, 시대",pos:"명사",ex:"Age is just a number.",exKo:"나이는 그냥 숫자예요."},
+{d:20,en:"air",ko:"공기",pos:"명사",ex:"The air is fresh here.",exKo:"여기 공기가 신선해요."},
+{d:20,en:"eye",ko:"눈",pos:"명사",ex:"She has beautiful eyes.",exKo:"그녀는 아름다운 눈을 가졌어요."},
+{d:20,en:"month",ko:"달, 월",pos:"명사",ex:"I'll be back next month.",exKo:"다음 달에 돌아올 거예요."},
+{d:20,en:"sense",ko:"감각, 의미",pos:"명사",ex:"That doesn't make sense.",exKo:"그게 말이 안 돼요."},
+{d:20,en:"view",ko:"견해, 경치",pos:"명사",ex:"The view from here is amazing.",exKo:"여기서 보는 경치가 굉장해요."},
+{d:20,en:"level",ko:"수준, 레벨",pos:"명사",ex:"My English level is beginner.",exKo:"제 영어 수준은 초급이에요."},
+{d:20,en:"community",ko:"커뮤니티",pos:"명사",ex:"This is a friendly community.",exKo:"여기는 친절한 커뮤니티예요."},
+{d:20,en:"moment",ko:"순간",pos:"명사",ex:"Wait a moment.",exKo:"잠깐만요."},
+{d:20,en:"member",ko:"회원, 구성원",pos:"명사",ex:"Are you a member?",exKo:"회원이신가요?"},
+{d:21,en:"part",ko:"부분",pos:"명사",ex:"This is the hardest part.",exKo:"이게 가장 어려운 부분이에요."},
+{d:21,en:"system",ko:"시스템",pos:"명사",ex:"The computer system crashed.",exKo:"컴퓨터 시스템이 다운됐어요."},
+{d:21,en:"course",ko:"과정",pos:"명사",ex:"I'm taking an English course.",exKo:"영어 과정을 듣고 있어요."},
+{d:21,en:"service",ko:"서비스",pos:"명사",ex:"The service here is excellent.",exKo:"여기 서비스는 훌륭해요."},
+{d:21,en:"order",ko:"순서, 주문",pos:"명사",ex:"Can I take your order?",exKo:"주문 받아도 될까요?"},
+{d:21,en:"market",ko:"시장",pos:"명사",ex:"Let's go to the market.",exKo:"시장에 가자."},
+{d:21,en:"side",ko:"옆, 측면",pos:"명사",ex:"Stay by my side.",exKo:"내 곁에 있어요."},
+{d:21,en:"field",ko:"분야, 들판",pos:"명사",ex:"She's an expert in her field.",exKo:"그녀는 자신의 분야 전문가예요."},
+{d:21,en:"group",ko:"그룹, 집단",pos:"명사",ex:"We work in small groups.",exKo:"우리는 소그룹으로 일해요."},
+{d:21,en:"state",ko:"상태, 주",pos:"명사",ex:"What state are you from?",exKo:"어느 주 출신이에요?"},
+{d:22,en:"interest",ko:"관심, 흥미",pos:"명사",ex:"What are your interests?",exKo:"관심사가 뭐예요?"},
+{d:22,en:"product",ko:"제품",pos:"명사",ex:"This product is very popular.",exKo:"이 제품은 매우 인기 있어요."},
+{d:22,en:"term",ko:"용어, 기간",pos:"명사",ex:"I don't understand this term.",exKo:"이 용어를 모르겠어요."},
+{d:22,en:"leader",ko:"리더, 지도자",pos:"명사",ex:"She's a great leader.",exKo:"그녀는 훌륭한 리더예요."},
+{d:22,en:"table",ko:"테이블",pos:"명사",ex:"Sit at the table.",exKo:"테이블에 앉아요."},
+{d:22,en:"person",ko:"사람",pos:"명사",ex:"She's a kind person.",exKo:"그녀는 친절한 사람이에요."},
+{d:22,en:"change",ko:"변화",pos:"명사",ex:"Change is not always bad.",exKo:"변화가 항상 나쁜 건 아니에요."},
+{d:22,en:"war",ko:"전쟁",pos:"명사",ex:"War brings only pain.",exKo:"전쟁은 고통만 가져와요."},
+{d:22,en:"land",ko:"땅, 나라",pos:"명사",ex:"This is our land.",exKo:"이것이 우리 땅이에요."},
+{d:22,en:"government",ko:"정부",pos:"명사",ex:"The government made a new policy.",exKo:"정부가 새 정책을 만들었어요."},
+{d:23,en:"good",ko:"좋은",pos:"형용사",ex:"This is a good idea.",exKo:"이것은 좋은 아이디어예요."},
+{d:23,en:"new",ko:"새로운",pos:"형용사",ex:"I got a new phone.",exKo:"새 핸드폰을 샀어요."},
+{d:23,en:"old",ko:"오래된, 나이 든",pos:"형용사",ex:"This building is very old.",exKo:"이 건물은 매우 오래됐어요."},
+{d:23,en:"big",ko:"큰",pos:"형용사",ex:"We live in a big city.",exKo:"우리는 큰 도시에 살아요."},
+{d:23,en:"small",ko:"작은",pos:"형용사",ex:"Can I have a small size?",exKo:"작은 사이즈로 주실 수 있어요?"},
+{d:23,en:"long",ko:"긴",pos:"형용사",ex:"It's a long way from here.",exKo:"여기서 먼 길이에요."},
+{d:23,en:"high",ko:"높은",pos:"형용사",ex:"The price is too high.",exKo:"가격이 너무 높아요."},
+{d:23,en:"low",ko:"낮은",pos:"형용사",ex:"Keep your voice low.",exKo:"목소리를 낮춰요."},
+{d:23,en:"right",ko:"옳은, 올바른",pos:"형용사",ex:"You're absolutely right.",exKo:"당신 말이 완전히 맞아요."},
+{d:23,en:"wrong",ko:"틀린, 잘못된",pos:"형용사",ex:"Sorry, I was wrong.",exKo:"미안해요, 제가 틀렸어요."},
+{d:24,en:"great",ko:"훌륭한, 큰",pos:"형용사",ex:"You did a great job!",exKo:"잘 했어요!"},
+{d:24,en:"other",ko:"다른",pos:"형용사",ex:"Can I see the other one?",exKo:"다른 것을 볼 수 있나요?"},
+{d:24,en:"first",ko:"첫 번째의",pos:"형용사",ex:"This is my first time here.",exKo:"여기 처음 왔어요."},
+{d:24,en:"last",ko:"마지막의",pos:"형용사",ex:"This is the last train.",exKo:"이게 마지막 기차예요."},
+{d:24,en:"next",ko:"다음의",pos:"형용사",ex:"See you next time!",exKo:"다음에 봐요!"},
+{d:24,en:"early",ko:"이른",pos:"형용사",ex:"I'm an early riser.",exKo:"나는 일찍 일어나는 사람이에요."},
+{d:24,en:"young",ko:"젊은",pos:"형용사",ex:"She looks very young.",exKo:"그녀는 매우 젊어 보여요."},
+{d:24,en:"best",ko:"최고의",pos:"형용사",ex:"This is the best I've had.",exKo:"먹어본 것 중 최고예요."},
+{d:24,en:"better",ko:"더 나은",pos:"형용사",ex:"I feel much better now.",exKo:"이제 훨씬 나아진 것 같아요."},
+{d:24,en:"bad",ko:"나쁜",pos:"형용사",ex:"That's too bad.",exKo:"안됐어요."},
+{d:25,en:"important",ko:"중요한",pos:"형용사",ex:"This is very important.",exKo:"이것은 매우 중요해요."},
+{d:25,en:"different",ko:"다른",pos:"형용사",ex:"We're different but similar.",exKo:"우리는 다르지만 비슷해요."},
+{d:25,en:"same",ko:"같은",pos:"형용사",ex:"We have the same idea.",exKo:"우리 생각이 같아요."},
+{d:25,en:"free",ko:"자유로운, 무료의",pos:"형용사",ex:"Is this app free?",exKo:"이 앱은 무료인가요?"},
+{d:25,en:"sure",ko:"확실한",pos:"형용사",ex:"Are you sure about that?",exKo:"그것에 대해 확실해요?"},
+{d:25,en:"hard",ko:"어려운, 딱딱한",pos:"형용사",ex:"English is hard at first.",exKo:"영어는 처음에 어려워요."},
+{d:25,en:"easy",ko:"쉬운",pos:"형용사",ex:"It's easier than you think.",exKo:"생각보다 쉬워요."},
+{d:25,en:"full",ko:"가득한",pos:"형용사",ex:"I'm full. Thank you.",exKo:"배불러요. 감사해요."},
+{d:25,en:"open",ko:"열린",pos:"형용사",ex:"Keep an open mind.",exKo:"열린 마음을 가져요."},
+{d:25,en:"real",ko:"진짜의",pos:"형용사",ex:"Is this a real diamond?",exKo:"이게 진짜 다이아몬드예요?"},
+{d:26,en:"clear",ko:"명확한",pos:"형용사",ex:"The instructions are not clear.",exKo:"설명이 명확하지 않아요."},
+{d:26,en:"strong",ko:"강한",pos:"형용사",ex:"You're stronger than you think.",exKo:"당신은 생각보다 강해요."},
+{d:26,en:"late",ko:"늦은",pos:"형용사",ex:"Sorry I'm late!",exKo:"늦어서 미안해요!"},
+{d:26,en:"short",ko:"짧은, 키가 작은",pos:"형용사",ex:"Keep it short and simple.",exKo:"짧고 간단하게 해요."},
+{d:26,en:"main",ko:"주요한",pos:"형용사",ex:"What's the main reason?",exKo:"주요 이유가 뭔가요?"},
+{d:26,en:"common",ko:"흔한, 공통의",pos:"형용사",ex:"This is a common mistake.",exKo:"이건 흔한 실수예요."},
+{d:26,en:"ready",ko:"준비된",pos:"형용사",ex:"Are you ready to go?",exKo:"갈 준비 됐어요?"},
+{d:26,en:"close",ko:"가까운",pos:"형용사",ex:"The store is close to here.",exKo:"가게가 여기서 가까워요."},
+{d:26,en:"true",ko:"진실의",pos:"형용사",ex:"Is that true?",exKo:"그게 사실이에요?"},
+{d:26,en:"simple",ko:"간단한",pos:"형용사",ex:"Keep it simple.",exKo:"간단하게 해요."},
+{d:27,en:"special",ko:"특별한",pos:"형용사",ex:"Today is a special day.",exKo:"오늘은 특별한 날이에요."},
+{d:27,en:"local",ko:"지역의",pos:"형용사",ex:"Let's try the local food.",exKo:"현지 음식을 먹어봐요."},
+{d:27,en:"major",ko:"주요한",pos:"형용사",ex:"This is a major problem.",exKo:"이것은 큰 문제예요."},
+{d:27,en:"public",ko:"공공의",pos:"형용사",ex:"Take public transportation.",exKo:"대중교통을 이용해요."},
+{d:27,en:"personal",ko:"개인적인",pos:"형용사",ex:"That's personal information.",exKo:"그것은 개인 정보예요."},
+{d:27,en:"possible",ko:"가능한",pos:"형용사",ex:"Anything is possible.",exKo:"무엇이든 가능해요."},
+{d:27,en:"available",ko:"이용 가능한",pos:"형용사",ex:"Is this seat available?",exKo:"이 자리 비어 있나요?"},
+{d:27,en:"large",ko:"큰",pos:"형용사",ex:"Give me a large coffee, please.",exKo:"큰 커피 주세요."},
+{d:27,en:"human",ko:"인간의",pos:"형용사",ex:"It's human nature.",exKo:"그것은 인간의 본성이에요."},
+{d:27,en:"social",ko:"사회적인",pos:"형용사",ex:"Social skills are very important.",exKo:"사교 능력이 매우 중요해요."},
+{d:28,en:"national",ko:"국가적인",pos:"형용사",ex:"Tomorrow is a national holiday.",exKo:"내일은 국가 공휴일이에요."},
+{d:28,en:"current",ko:"현재의",pos:"형용사",ex:"What's your current job?",exKo:"현재 직업이 뭔가요?"},
+{d:28,en:"natural",ko:"자연적인",pos:"형용사",ex:"This is made of natural materials.",exKo:"이것은 천연 재료로 만들어졌어요."},
+{d:28,en:"recent",ko:"최근의",pos:"형용사",ex:"Have you seen any recent movies?",exKo:"최근 영화 본 거 있어요?"},
+{d:28,en:"positive",ko:"긍정적인",pos:"형용사",ex:"Stay positive!",exKo:"긍정적으로 생각해요!"},
+{d:28,en:"normal",ko:"정상적인",pos:"형용사",ex:"That's totally normal.",exKo:"그것은 완전히 정상이에요."},
+{d:28,en:"complete",ko:"완전한",pos:"형용사",ex:"It's a complete surprise.",exKo:"완전히 뜻밖이에요."},
+{d:28,en:"specific",ko:"구체적인",pos:"형용사",ex:"Can you be more specific?",exKo:"더 구체적으로 말해줄 수 있어요?"},
+{d:28,en:"serious",ko:"심각한, 진지한",pos:"형용사",ex:"Is this serious?",exKo:"심각한 건가요?"},
+{d:28,en:"successful",ko:"성공적인",pos:"형용사",ex:"She had a successful career.",exKo:"그녀는 성공적인 커리어를 가졌어요."},
+{d:29,en:"happy",ko:"행복한",pos:"형용사",ex:"I'm so happy to be here.",exKo:"여기 있어서 너무 행복해요."},
+{d:29,en:"sad",ko:"슬픈",pos:"형용사",ex:"I'm feeling sad today.",exKo:"오늘 슬픈 기분이에요."},
+{d:29,en:"angry",ko:"화난",pos:"형용사",ex:"Don't be angry with me.",exKo:"나한테 화내지 마요."},
+{d:29,en:"tired",ko:"피곤한",pos:"형용사",ex:"I'm so tired today.",exKo:"오늘 너무 피곤해요."},
+{d:29,en:"busy",ko:"바쁜",pos:"형용사",ex:"I'm very busy this week.",exKo:"이번 주에 너무 바빠요."},
+{d:29,en:"beautiful",ko:"아름다운",pos:"형용사",ex:"What a beautiful day!",exKo:"정말 아름다운 날이에요!"},
+{d:29,en:"interesting",ko:"흥미로운",pos:"형용사",ex:"That's an interesting story.",exKo:"흥미로운 이야기네요."},
+{d:29,en:"modern",ko:"현대적인",pos:"형용사",ex:"This is a very modern building.",exKo:"매우 현대적인 건물이에요."},
+{d:29,en:"rich",ko:"부유한",pos:"형용사",ex:"He's not rich, but he's happy.",exKo:"그는 부유하진 않지만 행복해요."},
+{d:29,en:"poor",ko:"가난한, 형편없는",pos:"형용사",ex:"Poor planning causes problems.",exKo:"빈약한 계획은 문제를 일으켜요."},
+{d:30,en:"careful",ko:"조심스러운",pos:"형용사",ex:"Be careful on the road.",exKo:"도로에서 조심해요."},
+{d:30,en:"traditional",ko:"전통적인",pos:"형용사",ex:"I love traditional Korean food.",exKo:"전통 한국 음식을 좋아해요."},
+{d:30,en:"international",ko:"국제적인",pos:"형용사",ex:"It's an international company.",exKo:"국제 회사예요."},
+{d:30,en:"healthy",ko:"건강한",pos:"형용사",ex:"Try to eat healthy food.",exKo:"건강한 음식을 먹으려고 노력해요."},
+{d:30,en:"comfortable",ko:"편안한",pos:"형용사",ex:"Make yourself comfortable.",exKo:"편하게 있어요."},
+{d:30,en:"perfect",ko:"완벽한",pos:"형용사",ex:"That's perfect, thank you!",exKo:"완벽해요, 감사합니다!"},
+{d:30,en:"popular",ko:"인기 있는",pos:"형용사",ex:"This is a popular restaurant.",exKo:"인기 있는 식당이에요."},
+{d:30,en:"safe",ko:"안전한",pos:"형용사",ex:"Is this area safe at night?",exKo:"이 지역이 밤에 안전한가요?"},
+{d:30,en:"expensive",ko:"비싼",pos:"형용사",ex:"This bag is too expensive.",exKo:"이 가방은 너무 비싸요."},
+{d:30,en:"cheap",ko:"저렴한",pos:"형용사",ex:"Do you have anything cheaper?",exKo:"더 저렴한 것 있나요?"},
+{d:31,en:"not",ko:"~아니다",pos:"부사",ex:"I do not understand.",exKo:"이해가 안 돼요."},
+{d:31,en:"also",ko:"또한",pos:"부사",ex:"I also like Korean food.",exKo:"나도 한국 음식을 좋아해요."},
+{d:31,en:"very",ko:"매우",pos:"부사",ex:"Thank you very much.",exKo:"정말 감사해요."},
+{d:31,en:"often",ko:"자주",pos:"부사",ex:"How often do you exercise?",exKo:"얼마나 자주 운동해요?"},
+{d:31,en:"too",ko:"너무, 또한",pos:"부사",ex:"It's too expensive.",exKo:"너무 비싸요."},
+{d:31,en:"usually",ko:"보통, 주로",pos:"부사",ex:"I usually wake up at 7.",exKo:"보통 7시에 일어나요."},
+{d:31,en:"really",ko:"정말",pos:"부사",ex:"I really appreciate it.",exKo:"정말 감사해요."},
+{d:31,en:"never",ko:"절대 ~ 아닌",pos:"부사",ex:"I never drink coffee.",exKo:"나는 커피를 절대 안 마셔요."},
+{d:31,en:"always",ko:"항상",pos:"부사",ex:"Always be kind to others.",exKo:"항상 다른 사람들에게 친절하세요."},
+{d:31,en:"sometimes",ko:"때때로",pos:"부사",ex:"I sometimes work late.",exKo:"때때로 늦게까지 일해요."},
+{d:32,en:"probably",ko:"아마도",pos:"부사",ex:"I'll probably be there by noon.",exKo:"아마 정오까지 거기 있을 거예요."},
+{d:32,en:"already",ko:"이미",pos:"부사",ex:"I already ate.",exKo:"이미 먹었어요."},
+{d:32,en:"actually",ko:"사실은, 실제로",pos:"부사",ex:"Actually, I like it.",exKo:"사실 마음에 들어요."},
+{d:32,en:"again",ko:"다시",pos:"부사",ex:"Can you say that again?",exKo:"다시 말해줄 수 있어요?"},
+{d:32,en:"almost",ko:"거의",pos:"부사",ex:"I'm almost done.",exKo:"거의 다 됐어요."},
+{d:32,en:"especially",ko:"특히",pos:"부사",ex:"I love sushi, especially salmon.",exKo:"초밥을 좋아해요, 특히 연어를요."},
+{d:32,en:"quickly",ko:"빠르게",pos:"부사",ex:"Time passes so quickly.",exKo:"시간이 너무 빨리 지나가요."},
+{d:32,en:"easily",ko:"쉽게",pos:"부사",ex:"Don't give up so easily.",exKo:"너무 쉽게 포기하지 마세요."},
+{d:32,en:"finally",ko:"마침내",pos:"부사",ex:"Finally, we made it!",exKo:"마침내 해냈어요!"},
+{d:32,en:"together",ko:"함께",pos:"부사",ex:"Let's work together.",exKo:"같이 일해요."},
+{d:33,en:"exactly",ko:"정확히",pos:"부사",ex:"That's exactly what I mean.",exKo:"그게 정확히 내가 하려는 말이에요."},
+{d:33,en:"certainly",ko:"확실히",pos:"부사",ex:"I can certainly help you.",exKo:"확실히 도와드릴 수 있어요."},
+{d:33,en:"normally",ko:"보통",pos:"부사",ex:"Normally I take the bus.",exKo:"보통은 버스를 타요."},
+{d:33,en:"currently",ko:"현재",pos:"부사",ex:"I'm currently studying English.",exKo:"현재 영어를 공부하고 있어요."},
+{d:33,en:"extremely",ko:"극도로",pos:"부사",ex:"It's extremely hot today.",exKo:"오늘 극도로 더워요."},
+{d:33,en:"completely",ko:"완전히",pos:"부사",ex:"I completely agree with you.",exKo:"완전히 동의해요."},
+{d:33,en:"immediately",ko:"즉시",pos:"부사",ex:"Please reply immediately.",exKo:"즉시 회신해 주세요."},
+{d:33,en:"recently",ko:"최근에",pos:"부사",ex:"I recently moved here.",exKo:"최근에 여기로 이사했어요."},
+{d:33,en:"clearly",ko:"명확히",pos:"부사",ex:"Please speak more clearly.",exKo:"더 명확히 말해줘요."},
+{d:33,en:"definitely",ko:"분명히",pos:"부사",ex:"I'll definitely be there.",exKo:"분명히 거기 있을 거예요."},
+{d:34,en:"however",ko:"그러나",pos:"부사",ex:"It's expensive. However, it's worth it.",exKo:"비싸요. 그러나 가치 있어요."},
+{d:34,en:"instead",ko:"대신",pos:"부사",ex:"Have tea instead of coffee.",exKo:"커피 대신 차를 마셔요."},
+{d:34,en:"rather",ko:"오히려, 꽤",pos:"부사",ex:"I'd rather stay home.",exKo:"오히려 집에 있고 싶어요."},
+{d:34,en:"generally",ko:"일반적으로",pos:"부사",ex:"Generally speaking, it's true.",exKo:"일반적으로 말하면, 사실이에요."},
+{d:34,en:"simply",ko:"단순히",pos:"부사",ex:"Simply say what you think.",exKo:"단순히 생각하는 것을 말해요."},
+{d:34,en:"soon",ko:"곧",pos:"부사",ex:"See you soon!",exKo:"곧 봐요!"},
+{d:34,en:"highly",ko:"높이, 매우",pos:"부사",ex:"I highly recommend this book.",exKo:"이 책을 강력히 추천해요."},
+{d:34,en:"mostly",ko:"주로, 대부분",pos:"부사",ex:"I mostly eat at home.",exKo:"주로 집에서 먹어요."},
+{d:34,en:"seriously",ko:"진지하게",pos:"부사",ex:"Are you seriously leaving?",exKo:"진지하게 떠나는 거예요?"},
+{d:34,en:"unfortunately",ko:"불행하게도",pos:"부사",ex:"Unfortunately, I can't come.",exKo:"불행하게도 나는 갈 수 없어요."},
+{d:35,en:"here",ko:"여기",pos:"부사",ex:"Come here, please.",exKo:"여기 와 주세요."},
+{d:35,en:"there",ko:"거기",pos:"부사",ex:"I've been there before.",exKo:"거기 전에 가봤어요."},
+{d:35,en:"up",ko:"위로",pos:"부사",ex:"Can you turn up the volume?",exKo:"볼륨을 올려줄 수 있어요?"},
+{d:35,en:"down",ko:"아래로",pos:"부사",ex:"Slow down, please.",exKo:"속도를 줄여주세요."},
+{d:35,en:"out",ko:"밖으로",pos:"부사",ex:"Let's go out tonight.",exKo:"오늘 밤 나가자."},
+{d:35,en:"back",ko:"뒤로, 돌아",pos:"부사",ex:"I'll be back soon.",exKo:"곧 돌아올게요."},
+{d:35,en:"away",ko:"멀리",pos:"부사",ex:"She moved away last year.",exKo:"그녀는 작년에 멀리 이사했어요."},
+{d:35,en:"around",ko:"주변에",pos:"부사",ex:"Look around you.",exKo:"주변을 둘러봐요."},
+{d:35,en:"off",ko:"떨어져",pos:"부사",ex:"Turn off the lights.",exKo:"불을 꺼요."},
+{d:35,en:"forward",ko:"앞으로",pos:"부사",ex:"Looking forward to meeting you.",exKo:"만나기를 기대하고 있어요."},
+{d:36,en:"now",ko:"지금",pos:"부사",ex:"I'm busy right now.",exKo:"지금 바빠요."},
+{d:36,en:"then",ko:"그때, 그다음",pos:"부사",ex:"What happened then?",exKo:"그다음에 무슨 일이 있었어요?"},
+{d:36,en:"today",ko:"오늘",pos:"부사",ex:"How was your day today?",exKo:"오늘 하루 어땠어요?"},
+{d:36,en:"tomorrow",ko:"내일",pos:"부사",ex:"See you tomorrow!",exKo:"내일 봐요!"},
+{d:36,en:"yesterday",ko:"어제",pos:"부사",ex:"I called you yesterday.",exKo:"어제 전화했었어요."},
+{d:36,en:"once",ko:"한 번, 일단",pos:"부사",ex:"Try it once, you'll love it.",exKo:"한 번 먹어봐요, 좋아할 거예요."},
+{d:36,en:"yet",ko:"아직",pos:"부사",ex:"I haven't finished yet.",exKo:"아직 끝내지 못했어요."},
+{d:36,en:"just",ko:"방금, 단지",pos:"부사",ex:"I just arrived.",exKo:"방금 도착했어요."},
+{d:36,en:"still",ko:"아직도, 여전히",pos:"부사",ex:"Are you still here?",exKo:"아직도 여기 있어요?"},
+{d:36,en:"later",ko:"나중에",pos:"부사",ex:"Talk to you later.",exKo:"나중에 얘기해요."},
+{d:37,en:"well",ko:"잘",pos:"부사",ex:"You speak English very well.",exKo:"영어를 매우 잘 하시네요."},
+{d:37,en:"quite",ko:"꽤",pos:"부사",ex:"It's quite good, actually.",exKo:"사실 꽤 좋아요."},
+{d:37,en:"fairly",ko:"꽤, 상당히",pos:"부사",ex:"It's fairly simple to do.",exKo:"하는 게 꽤 간단해요."},
+{d:37,en:"slightly",ko:"약간",pos:"부사",ex:"It's slightly better.",exKo:"약간 더 나아요."},
+{d:37,en:"nearly",ko:"거의",pos:"부사",ex:"It's nearly midnight.",exKo:"자정이 거의 됐어요."},
+{d:37,en:"totally",ko:"완전히",pos:"부사",ex:"I totally forgot!",exKo:"완전히 잊었어요!"},
+{d:37,en:"deeply",ko:"깊이",pos:"부사",ex:"I'm deeply sorry.",exKo:"깊이 사과드려요."},
+{d:37,en:"roughly",ko:"대략",pos:"부사",ex:"It costs roughly 100 dollars.",exKo:"대략 100달러 정도 해요."},
+{d:37,en:"barely",ko:"겨우",pos:"부사",ex:"I barely made it on time.",exKo:"겨우 제시간에 도착했어요."},
+{d:37,en:"anyway",ko:"어쨌든",pos:"부사",ex:"Anyway, let's get started.",exKo:"어쨌든, 시작합시다."},
+{d:38,en:"I",ko:"나",pos:"대명사",ex:"I love learning new things.",exKo:"나는 새로운 것을 배우는 걸 좋아해요."},
+{d:38,en:"you",ko:"당신, 너",pos:"대명사",ex:"Can you help me?",exKo:"도와줄 수 있어요?"},
+{d:38,en:"he",ko:"그",pos:"대명사",ex:"He is my coworker.",exKo:"그는 제 동료예요."},
+{d:38,en:"she",ko:"그녀",pos:"대명사",ex:"She works in marketing.",exKo:"그녀는 마케팅에서 일해요."},
+{d:38,en:"it",ko:"그것",pos:"대명사",ex:"It's a good idea.",exKo:"그것은 좋은 아이디어예요."},
+{d:38,en:"we",ko:"우리",pos:"대명사",ex:"We should work together.",exKo:"우리 같이 일해야 해요."},
+{d:38,en:"they",ko:"그들",pos:"대명사",ex:"They are from Canada.",exKo:"그들은 캐나다 출신이에요."},
+{d:38,en:"me",ko:"나를",pos:"대명사",ex:"Can you give me a call?",exKo:"나한테 전화해줄 수 있어요?"},
+{d:38,en:"him",ko:"그를",pos:"대명사",ex:"Tell him I said hi.",exKo:"그에게 안부 전해줘요."},
+{d:38,en:"her",ko:"그녀를",pos:"대명사",ex:"I haven't seen her today.",exKo:"오늘 그녀를 못 봤어요."},
+{d:39,en:"my",ko:"나의",pos:"대명사",ex:"That's my bag.",exKo:"그것은 제 가방이에요."},
+{d:39,en:"your",ko:"당신의",pos:"대명사",ex:"What's your name?",exKo:"이름이 뭐예요?"},
+{d:39,en:"his",ko:"그의",pos:"대명사",ex:"That's his car.",exKo:"그것은 그의 차예요."},
+{d:39,en:"its",ko:"그것의",pos:"대명사",ex:"The cat licked its paw.",exKo:"고양이가 발을 핥았어요."},
+{d:39,en:"our",ko:"우리의",pos:"대명사",ex:"Our office is downtown.",exKo:"우리 사무실은 시내에 있어요."},
+{d:39,en:"their",ko:"그들의",pos:"대명사",ex:"Their house is very big.",exKo:"그들의 집은 매우 커요."},
+{d:39,en:"us",ko:"우리를",pos:"대명사",ex:"Join us for dinner!",exKo:"저녁 같이 먹어요!"},
+{d:39,en:"them",ko:"그들을",pos:"대명사",ex:"Let's invite them too.",exKo:"그들도 초대하자."},
+{d:39,en:"myself",ko:"나 자신",pos:"대명사",ex:"I did it myself.",exKo:"나 스스로 했어요."},
+{d:39,en:"yourself",ko:"당신 자신",pos:"대명사",ex:"Take care of yourself.",exKo:"건강 잘 챙기세요."},
+{d:40,en:"this",ko:"이것",pos:"대명사",ex:"What is this?",exKo:"이것이 무엇인가요?"},
+{d:40,en:"that",ko:"저것",pos:"대명사",ex:"Is that true?",exKo:"저것이 사실인가요?"},
+{d:40,en:"these",ko:"이것들",pos:"대명사",ex:"Are these yours?",exKo:"이것들이 당신 거예요?"},
+{d:40,en:"those",ko:"저것들",pos:"대명사",ex:"Those shoes look great.",exKo:"저 신발 정말 좋아 보여요."},
+{d:40,en:"what",ko:"무엇",pos:"대명사",ex:"What would you like?",exKo:"무엇을 원하세요?"},
+{d:40,en:"which",ko:"어느 것",pos:"대명사",ex:"Which one do you prefer?",exKo:"어느 것을 더 좋아해요?"},
+{d:40,en:"who",ko:"누구",pos:"대명사",ex:"Who is that person?",exKo:"저 사람이 누구예요?"},
+{d:40,en:"someone",ko:"누군가",pos:"대명사",ex:"Someone left their bag here.",exKo:"누군가 여기 가방을 두고 갔어요."},
+{d:40,en:"something",ko:"무언가",pos:"대명사",ex:"I want to tell you something.",exKo:"뭔가 말하고 싶어요."},
+{d:40,en:"everyone",ko:"모든 사람",pos:"대명사",ex:"Everyone is welcome here.",exKo:"모든 사람이 환영받아요."},
+{d:41,en:"of",ko:"~의",pos:"전치사",ex:"A cup of coffee, please.",exKo:"커피 한 잔 주세요."},
+{d:41,en:"in",ko:"~안에, ~에",pos:"전치사",ex:"I live in Seoul.",exKo:"서울에 살아요."},
+{d:41,en:"to",ko:"~에게, ~로",pos:"전치사",ex:"I'm going to the office.",exKo:"사무실에 가고 있어요."},
+{d:41,en:"for",ko:"~을 위해, ~동안",pos:"전치사",ex:"Thank you for everything.",exKo:"모든 것에 감사해요."},
+{d:41,en:"with",ko:"~와 함께",pos:"전치사",ex:"Come with me.",exKo:"나와 함께 와요."},
+{d:41,en:"on",ko:"~위에, ~에",pos:"전치사",ex:"It's on the table.",exKo:"테이블 위에 있어요."},
+{d:41,en:"at",ko:"~에",pos:"전치사",ex:"Meet me at the cafe.",exKo:"카페에서 만나요."},
+{d:41,en:"from",ko:"~로부터",pos:"전치사",ex:"Where are you from?",exKo:"어디서 왔어요?"},
+{d:41,en:"by",ko:"~까지, ~에 의해",pos:"전치사",ex:"I'll finish it by Monday.",exKo:"월요일까지 끝낼게요."},
+{d:41,en:"about",ko:"~에 대해, 약",pos:"전치사",ex:"Tell me about yourself.",exKo:"자기 소개를 해줘요."},
+{d:42,en:"like",ko:"~처럼",pos:"전치사",ex:"She sings like an angel.",exKo:"그녀는 천사처럼 노래해요."},
+{d:42,en:"as",ko:"~로서, ~처럼",pos:"전치사",ex:"She works as a teacher.",exKo:"그녀는 선생님으로 일해요."},
+{d:42,en:"into",ko:"~안으로",pos:"전치사",ex:"Come into the room.",exKo:"방 안으로 들어와요."},
+{d:42,en:"through",ko:"~를 통해",pos:"전치사",ex:"We walked through the park.",exKo:"우리는 공원을 통해 걸었어요."},
+{d:42,en:"over",ko:"~위에, ~이상",pos:"전치사",ex:"The plane flew over the city.",exKo:"비행기가 도시 위를 날았어요."},
+{d:42,en:"before",ko:"~전에",pos:"전치사",ex:"Brush your teeth before bed.",exKo:"자기 전에 이를 닦아요."},
+{d:42,en:"after",ko:"~후에",pos:"전치사",ex:"Let's meet after work.",exKo:"퇴근 후에 만나요."},
+{d:42,en:"between",ko:"~사이에",pos:"전치사",ex:"The bank is between two stores.",exKo:"은행은 두 가게 사이에 있어요."},
+{d:42,en:"under",ko:"~아래에",pos:"전치사",ex:"The cat is under the table.",exKo:"고양이가 테이블 아래에 있어요."},
+{d:42,en:"since",ko:"~이후로",pos:"전치사",ex:"I've lived here since 2020.",exKo:"2020년부터 여기 살고 있어요."},
+{d:43,en:"without",ko:"~없이",pos:"전치사",ex:"I can't work without coffee.",exKo:"커피 없이는 일 못 해요."},
+{d:43,en:"during",ko:"~동안",pos:"전치사",ex:"No talking during the exam.",exKo:"시험 중에는 대화 금지예요."},
+{d:43,en:"around",ko:"~주변에",pos:"전치사",ex:"The park is around the corner.",exKo:"공원은 모퉁이 주변에 있어요."},
+{d:43,en:"along",ko:"~를 따라",pos:"전치사",ex:"Walk along the river.",exKo:"강을 따라 걸어요."},
+{d:43,en:"beyond",ko:"~너머에",pos:"전치사",ex:"It's beyond my budget.",exKo:"제 예산을 초과해요."},
+{d:43,en:"behind",ko:"~뒤에",pos:"전치사",ex:"The store is behind the school.",exKo:"가게는 학교 뒤에 있어요."},
+{d:43,en:"across",ko:"~건너편에",pos:"전치사",ex:"The hotel is across the street.",exKo:"호텔은 길 건너편에 있어요."},
+{d:43,en:"near",ko:"~가까이",pos:"전치사",ex:"Is there a subway near here?",exKo:"여기 근처에 지하철 있어요?"},
+{d:43,en:"against",ko:"~에 반대하여",pos:"전치사",ex:"Lean against the wall.",exKo:"벽에 기대세요."},
+{d:43,en:"among",ko:"~사이에",pos:"전치사",ex:"She's popular among students.",exKo:"그녀는 학생들 사이에서 인기 있어요."},
+];
+
+const DAY_THEMES={
+1:"핵심 동사 1",2:"핵심 동사 2",3:"핵심 동사 3",4:"핵심 동사 4",
+5:"핵심 동사 5",6:"핵심 동사 6",7:"핵심 동사 7",8:"핵심 동사 8",
+9:"핵심 동사 9",10:"일상 동사",11:"추가 동사 1",12:"추가 동사 2",
+13:"기본 명사 1",14:"기본 명사 2",15:"기본 명사 3",16:"기본 명사 4",
+17:"기본 명사 5",18:"기본 명사 6",19:"기본 명사 7",20:"기본 명사 8",
+21:"기본 명사 9",22:"기본 명사 10",
+23:"기본 형용사 1",24:"기본 형용사 2",25:"기본 형용사 3",26:"기본 형용사 4",
+27:"기본 형용사 5",28:"기본 형용사 6",29:"감정 형용사",30:"추가 형용사",
+31:"기본 부사 1",32:"기본 부사 2",33:"기본 부사 3",34:"기본 부사 4",
+35:"위치 부사",36:"시간 부사",37:"정도 부사",
+38:"인칭대명사",39:"소유대명사",40:"지시대명사",
+41:"기본 전치사 1",42:"기본 전치사 2",43:"기본 전치사 3"
+};
+const MAX_DAY=43;
+
+let state={
+  currentDay:1,
+  learned:JSON.parse(localStorage.getItem('learned')||'[]'),
+  streak:parseInt(localStorage.getItem('streak')||'0'),
+  lastStudy:localStorage.getItem('lastStudy')||'',
+  fcIndex:0,fcQueue:[],fcFlipped:false,
+  quizIndex:0,quizScore:0,quizData:[],
+  vocabFilter:'전체'
+};
+
+function save(){
+  localStorage.setItem('learned',JSON.stringify(state.learned));
+  localStorage.setItem('streak',state.streak);
+  localStorage.setItem('lastStudy',state.lastStudy);
+}
+
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(state.lastStudy===today)return;
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  state.streak=(state.lastStudy===yesterday)?state.streak+1:1;
+  state.lastStudy=today;
+  save();
+}
+
+function updateHeader(){
+  document.getElementById('streak').textContent=state.streak;
+  document.getElementById('learnedCount').textContent=state.learned.length;
+  document.getElementById('totalCount').textContent=WORDS.length;
+}
+
+function makeWordCard(w, borderColor) {
+  const learned=state.learned.includes(w.en);
+  const style=borderColor?`style="border-left-color:${borderColor}"`:'';
+  return `<div class="word-card ${learned?'learned':''}" ${style}>
+    <div class="word-top"><div class="word-en">${w.en}</div><span class="pos-badge pos-${w.pos}">${w.pos}</span></div>
+    <div class="word-ko">${w.ko}</div>
+    <div class="word-ex">"${w.ex}"</div>
+    <div class="word-ex-ko">${w.exKo}</div>
+    <button class="learn-btn ${learned?'done':''}" onclick="toggleLearn('${w.en}')">
+      ${learned?'✅ 학습 완료':'📌 학습 완료로 표시'}
+    </button></div>`;
+}
+
+function renderStudy(){
+  const dayWords=WORDS.filter(w=>w.d===state.currentDay);
+  document.getElementById('dayTitle').textContent=`Day ${state.currentDay}`;
+  document.getElementById('dayTheme').textContent=DAY_THEMES[state.currentDay]||'';
+  const done=dayWords.filter(w=>state.learned.includes(w.en)).length;
+  document.getElementById('dayProgress').style.width=(done/dayWords.length*100)+'%';
+  document.getElementById('wordList').innerHTML=dayWords.map(w=>makeWordCard(w)).join('');
+  renderYtPriority();
+}
+
+function renderYtPriority(){
+  const sec=document.getElementById('ytPrioritySection');
+  const priority=JSON.parse(localStorage.getItem('ytPriority')||'[]');
+  const date=localStorage.getItem('ytPriorityDate');
+  const today=new Date().toDateString();
+  if(!priority.length||date!==today){sec.innerHTML='';return;}
+  const ytWords=WORDS.filter(w=>priority.includes(w.en)&&!state.learned.includes(w.en));
+  if(!ytWords.length){sec.innerHTML='';return;}
+  const show=ytWords.slice(0,5);
+  const more=ytWords.length-5;
+  sec.innerHTML=`<div class="yt-priority">
+    <div class="yt-priority-hdr">
+      <span>📺</span>
+      <span class="yt-priority-title">YouTube 특별 학습</span>
+      <span class="yt-priority-badge">${ytWords.length}개 남음</span>
+      <button class="yt-priority-clear" onclick="clearYtPriority()">✕</button>
+    </div>
+    ${show.map(w=>makeWordCard(w,'#fc8181')).join('')}
+    ${more>0?`<div style="text-align:center;font-size:12px;color:#718096;margin-top:6px">+ ${more}개 더 남았어요 (학습 완료하면 나타납니다)</div>`:''}
+  </div>`;
+}
+
+function toggleLearn(en){
+  const i=state.learned.indexOf(en);
+  if(i===-1){state.learned.push(en);updateStreak();showToast('✅ 학습 완료!');}
+  else state.learned.splice(i,1);
+  save();updateHeader();renderStudy();
+}
+
+function changeDay(dir){
+  state.currentDay=Math.max(1,Math.min(MAX_DAY,state.currentDay+dir));
+  renderStudy();
+}
+
+function initFlash(){
+  const f=document.getElementById('fcFilter').value;
+  let q=f==='day'?WORDS.filter(w=>w.d===state.currentDay):f==='all'?[...WORDS]:WORDS.filter(w=>w.pos===f);
+  state.fcQueue=q.sort(()=>Math.random()-.5);
+  state.fcIndex=0;state.fcFlipped=false;
+  renderFlash();
+}
+
+function renderFlash(){
+  const q=state.fcQueue;
+  if(!q.length){document.getElementById('fcCounter').textContent='단어 없음';return;}
+  const w=q[state.fcIndex];
+  document.getElementById('fcCounter').textContent=`${state.fcIndex+1} / ${q.length}`;
+  document.getElementById('fcWord').textContent=w.en;
+  document.getElementById('fcPos').textContent=w.pos;
+  document.getElementById('fcKo').textContent=w.ko;
+  document.getElementById('fcEx').textContent=`${w.ex}\n${w.exKo}`;
+  document.getElementById('fcInner').classList.remove('flipped');
+  state.fcFlipped=false;
+}
+
+function flipCard(){
+  state.fcFlipped=!state.fcFlipped;
+  document.getElementById('fcInner').classList.toggle('flipped');
+}
+
+function fcMove(dir){
+  const q=state.fcQueue;
+  state.fcIndex=(state.fcIndex+dir+q.length)%q.length;
+  renderFlash();
+}
+
+function initQuiz(){
+  const dayWords=WORDS.filter(w=>w.d===state.currentDay);
+  state.quizData=dayWords.sort(()=>Math.random()-.5);
+  state.quizIndex=0;state.quizScore=0;
+  document.getElementById('quizScore').textContent=0;
+  document.getElementById('quizTotal').textContent=0;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const area=document.getElementById('quizArea'),data=state.quizData;
+  if(!data.length||state.quizIndex>=data.length){
+    const pct=data.length?Math.round(state.quizScore/data.length*100):0;
+    area.innerHTML=`<div class="quiz-done">
+      <div class="big">${pct>=80?'🎉':pct>=50?'👍':'💪'}</div>
+      <div class="score-text">${state.quizScore} / ${data.length} (${pct}%)</div>
+      <p style="color:#718096;font-size:14px;margin-top:6px">${pct>=80?'훌륭해요!':pct>=50?'잘 했어요!':'더 연습해요!'}</p>
+      <button class="restart-btn" onclick="initQuiz()">다시 풀기 🔄</button>
+    </div>`;return;
+  }
+  const w=data[state.quizIndex];
+  const wrong=WORDS.filter(x=>x.en!==w.en&&x.pos===w.pos).sort(()=>Math.random()-.5).slice(0,3);
+  const opts=[w,...wrong].sort(()=>Math.random()-.5);
+  area.innerHTML=`<div class="quiz-card">
+    <div class="quiz-q">${w.en}</div>
+    <div class="quiz-sub">${w.pos} — 뜻을 고르세요</div>
+    <div class="quiz-opts">${opts.map(o=>`<button class="quiz-opt" onclick="checkAnswer(this,'${o.ko.replace(/'/g,"\\'")}','${w.ko.replace(/'/g,"\\'")}')">${o.ko}</button>`).join('')}</div>
+  </div>`;
+}
+
+function checkAnswer(btn,chosen,correct){
+  document.querySelectorAll('.quiz-opt').forEach(o=>{
+    o.disabled=true;
+    if(o.textContent===correct)o.classList.add('correct');
+  });
+  if(chosen===correct){btn.classList.add('correct');state.quizScore++;}
+  else btn.classList.add('wrong');
+  document.getElementById('quizScore').textContent=state.quizScore;
+  document.getElementById('quizTotal').textContent=state.quizIndex+1;
+  setTimeout(()=>{state.quizIndex++;renderQuiz();},1200);
+}
+
+function setFilter(f){
+  state.vocabFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.textContent===f));
+  renderVocab();
+}
+
+function renderVocab(){
+  const q=(document.getElementById('vocabSearch').value||'').toLowerCase();
+  let words=WORDS;
+  if(state.vocabFilter!=='전체')words=words.filter(w=>w.pos===state.vocabFilter);
+  if(q)words=words.filter(w=>w.en.includes(q)||w.ko.includes(q));
+  document.getElementById('vocabList').innerHTML=words.map((w,i)=>{
+    const learned=state.learned.includes(w.en);
+    return `<div class="vocab-item ${learned?'learned-item':''}">
+      <div class="vocab-num">${i+1}</div>
+      <div class="vocab-main">
+        <div class="vocab-en">${w.en} <span class="pos-badge pos-${w.pos}" style="font-size:9px;vertical-align:middle">${w.pos}</span></div>
+        <div class="vocab-ko">${w.ko}</div>
+      </div>
+      ${learned?'<div class="vocab-check">✓</div>':''}
+    </div>`;
+  }).join('');
+}
+
+function showTab(tab){
+  ['study','flash','quiz','vocab'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['study','flash','quiz','vocab'][i]===tab);
+  });
+  if(tab==='flash')initFlash();
+  if(tab==='quiz')initQuiz();
+  if(tab==='vocab')renderVocab();
+}
+
+// ── YouTube Functions ──
+const YT_STOP=new Set(['the','a','an','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','could','should','may','might','shall','can','this','that','these','those','i','you','he','she','it','we','they','me','him','her','us','them','my','your','his','its','our','their','and','or','but','not','in','on','at','to','for','of','with','from','by','about','into','through','over','before','after','as','if','when','where','who','what','which','so','then','than','there','here','now','just','also','too','very','more','most','some','any','all','no','up','out','how','why','yeah','okay','ok','oh','uh','um','er','ah','ve','ll','re','ve','m','s','d','t','n','get','got','go','let','put','like','well','gonna','wanna','gotta','cause','cuz','its','dont','doesnt','wasnt','werent','cant','wont','isnt','arent']);
+
+function extractVideoId(url){
+  const m=url.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+
+async function fetchYtTranscript(){
+  const url=document.getElementById('ytUrl').value.trim();
+  const vid=extractVideoId(url);
+  if(!vid){showToast('❌ YouTube URL을 확인해주세요');return;}
+  const btn=document.getElementById('ytFetchBtn');
+  btn.textContent='⏳ 가져오는 중...';btn.disabled=true;
+  try{
+    const proxy='https://api.allorigins.win/get?url=';
+    const target=encodeURIComponent(`https://video.google.com/timedtext?lang=en&v=${vid}`);
+    const res=await fetch(proxy+target,{signal:AbortSignal.timeout(8000)});
+    const data=await res.json();
+    if(data.contents&&data.contents.includes('<text')){
+      const parser=new DOMParser();
+      const xml=parser.parseFromString(data.contents,'text/xml');
+      const text=Array.from(xml.querySelectorAll('text')).map(t=>t.textContent).join(' ').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/&quot;/g,'"');
+      document.getElementById('ytTranscript').value=text;
+      showToast('✅ 스크립트를 가져왔어요!');
+    } else {
+      showToast('⚠️ 자동 실패 — 직접 붙여넣기를 이용하세요');
+    }
+  } catch(e){
+    showToast('⚠️ 자동 실패 — 직접 붙여넣기를 이용하세요');
+  }
+  btn.textContent='🔄 자동 스크립트 가져오기';btn.disabled=false;
+}
+
+function analyzeYt(){
+  const text=document.getElementById('ytTranscript').value.trim();
+  if(text.length<50){showToast('❌ 텍스트가 너무 짧아요');return;}
+  const words=text.toLowerCase().match(/\b[a-z]+\b/g)||[];
+  const freq={};
+  words.forEach(w=>{if(!YT_STOP.has(w)&&w.length>2)freq[w]=(freq[w]||0)+1;});
+  const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,200);
+
+  const wordMap={};
+  WORDS.forEach(w=>wordMap[w.en.toLowerCase()]=w);
+  const learned=state.learned;
+  const unlearned=[],learnedList=[],newWords=[];
+
+  sorted.forEach(([word,cnt])=>{
+    const w=wordMap[word];
+    if(w){
+      if(learned.includes(w.en))learnedList.push({word,cnt,w});
+      else unlearned.push({word,cnt,w});
+    } else {
+      newWords.push({word,cnt});
+    }
+  });
+
+  // Save for priority
+  state.ytUnlearned=unlearned;
+
+  const total=unlearned.length+learnedList.length+newWords.length;
+  let html=`
+    <div class="yt-sec-title">📊 분석 결과</div>
+    <div class="yt-stats">
+      <div class="yt-stat-card"><div class="yt-stat-num" style="color:#667eea">${total}</div><div class="yt-stat-lbl">핵심 단어</div></div>
+      <div class="yt-stat-card"><div class="yt-stat-num" style="color:#48bb78">${learnedList.length}</div><div class="yt-stat-lbl">이미 학습</div></div>
+      <div class="yt-stat-card"><div class="yt-stat-num" style="color:#f6ad55">${unlearned.length}</div><div class="yt-stat-lbl">학습 예정</div></div>
+      <div class="yt-stat-card"><div class="yt-stat-num" style="color:#667eea">${newWords.length}</div><div class="yt-stat-lbl">새 단어</div></div>
+    </div>`;
+
+  if(unlearned.length){
+    html+=`<div class="yt-words-title">📌 영상에 나온 학습 예정 단어</div>
+      <div class="yt-pills">
+        ${unlearned.slice(0,30).map(r=>`<span class="yt-pill unlearned" title="${r.w.ko}">${r.word} <small style="opacity:.65">${r.cnt}회</small></span>`).join('')}
+      </div>`;
+  }
+  if(learnedList.length){
+    html+=`<div class="yt-words-title">✅ 이미 아는 단어</div>
+      <div class="yt-pills">
+        ${learnedList.slice(0,20).map(r=>`<span class="yt-pill learned">${r.word}</span>`).join('')}
+      </div>`;
+  }
+  if(newWords.length){
+    html+=`<div class="yt-words-title">🆕 새 단어 (커리큘럼 외)</div>
+      <div class="yt-pills">
+        ${newWords.slice(0,20).map(r=>`<span class="yt-pill new-word">${r.word} <small style="opacity:.65">${r.cnt}회</small></span>`).join('')}
+      </div>
+      <div class="yt-new-hint">💡 새 단어들을 Claude에게 보내면 한국어 번역 + 예문과 함께 학습 자료에 추가해드려요!</div>`;
+  }
+  if(unlearned.length){
+    html+=`<button class="yt-add-btn" onclick="addYtPriority()">⚡ ${Math.min(unlearned.length,30)}개 단어를 오늘 학습에 추가</button>`;
+  } else if(!unlearned.length&&learnedList.length){
+    html+=`<div style="text-align:center;padding:12px;color:#48bb78;font-weight:700;font-size:14px">🎉 영상의 모든 단어를 이미 알고 있어요!</div>`;
+  }
+
+  const res=document.getElementById('ytResults');
+  res.innerHTML=html;
+  res.style.display='block';
+  res.scrollIntoView({behavior:'smooth'});
+}
+
+function addYtPriority(){
+  const words=(state.ytUnlearned||[]).slice(0,30).map(r=>r.w.en);
+  if(!words.length){showToast('추가할 단어가 없어요');return;}
+  localStorage.setItem('ytPriority',JSON.stringify(words));
+  localStorage.setItem('ytPriorityDate',new Date().toDateString());
+  showToast(`⚡ ${words.length}개 단어가 오늘 학습에 추가됐어요!`);
+  closeYtPanel();
+  showTab('study');
+}
+
+function clearYtPriority(){
+  localStorage.removeItem('ytPriority');
+  localStorage.removeItem('ytPriorityDate');
+  renderYtPriority();
+}
+
+function openYtPanel(){
+  document.getElementById('ytPanel').classList.add('show');
+  document.getElementById('ytResults').style.display='none';
+}
+
+function closeYtPanel(){
+  document.getElementById('ytPanel').classList.remove('show');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function openExport(){
+  const today=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
+  const learned=state.learned;
+  const total=WORDS.length;
+  const pct=Math.round(learned.length/total*100);
+
+  // 카테고리별 통계
+  const cats=['동사','명사','형용사','부사','대명사','전치사'];
+  const catStats=cats.map(cat=>{
+    const catWords=WORDS.filter(w=>w.pos===cat);
+    const catLearned=catWords.filter(w=>learned.includes(w.en));
+    return `  ${cat}: ${catLearned.length}/${catWords.length}개 (${Math.round(catLearned.length/catWords.length*100)}%)`;
+  }).join('\n');
+
+  // 완료한 Day 목록
+  const completedDays=[];
+  for(let d=1;d<=MAX_DAY;d++){
+    const dw=WORDS.filter(w=>w.d===d);
+    if(dw.length>0&&dw.every(w=>learned.includes(w.en)))completedDays.push(d);
+  }
+
+  // 학습한 단어 목록 (품사별)
+  const learnedByPos=cats.map(cat=>{
+    const ws=WORDS.filter(w=>w.pos===cat&&learned.includes(w.en)).map(w=>w.en);
+    return ws.length?`[${cat}]\n${ws.join(', ')}`:null;
+  }).filter(Boolean).join('\n\n');
+
+  const text=
+`===== 영어 학습 현황 보고서 =====
+날짜: ${today}
+연속 학습: ${state.streak}일 🔥
+
+📊 전체 진행률: ${learned.length}/${total}개 (${pct}%)
+
+📂 품사별 진행률:
+${catStats}
+
+✅ 완료한 Day: ${completedDays.length>0?'Day '+completedDays.join(', Day '):'없음'}
+
+📝 학습 완료 단어 목록:
+${learnedByPos||'아직 학습한 단어가 없어요.'}
+=================================`;
+
+  document.getElementById('exportText').textContent=text;
+  document.getElementById('exportModal').classList.add('show');
+}
+
+function closeExport(){
+  document.getElementById('exportModal').classList.remove('show');
+}
+
+function copyExport(){
+  const text=document.getElementById('exportText').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    showToast('📋 클립보드에 복사됐어요!');
+    closeExport();
+  }).catch(()=>{
+    // fallback for older browsers
+    const ta=document.createElement('textarea');
+    ta.value=text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('📋 클립보드에 복사됐어요!');
+    closeExport();
+  });
+}
+
+updateHeader();
+renderStudy();
+</script>
+</body>
+</html>
